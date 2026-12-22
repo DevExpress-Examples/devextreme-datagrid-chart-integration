@@ -1,6 +1,6 @@
 <dx-popup
   [visible]="visible"
-  [width]="popupWidth"
+  [width]="popupWidth()"
   [height]="550"
   [wrapperAttr]="wrapperAttr"
   title="Chart Preview"
@@ -8,7 +8,7 @@
 >
   <div *dxTemplate="let _ of 'content'" id="popup-content">
     <app-series-types-tabs
-      [isSmall]="isSmall"
+      [isSmall]="isSmall()"
       (seriesTypeChange)="onSeriesTypeChange($event)"
     ></app-series-types-tabs>
 
@@ -19,21 +19,23 @@
           template="titleTemplate"
         ></dxi-toolbar-item>
         <div *dxTemplate="let _ of 'titleTemplate'">
-          <div class="chart-title">{{ chartTitle }}</div>
+          <div class="chart-title">{{ chartTitle() }}</div>
         </div>
 
-        <dxi-toolbar-item
-          *ngIf="!isSmall"
-          location="after"
-          locateInMenu="auto"
-          template="exportTemplate"
-        ></dxi-toolbar-item>
-        <dxi-toolbar-item
-          *ngIf="isSmall"
-          location="after"
-          locateInMenu="always"
-          template="exportTemplate"
-        ></dxi-toolbar-item>
+        @if (!isSmall()) {
+          <dxi-toolbar-item
+            location="after"
+            locateInMenu="auto"
+            template="exportTemplate"
+          ></dxi-toolbar-item>
+        }
+        @if (isSmall()) {
+          <dxi-toolbar-item
+            location="after"
+            locateInMenu="always"
+            template="exportTemplate"
+          ></dxi-toolbar-item>
+        }
         <div *dxTemplate="let _ of 'exportTemplate'">
           <dx-drop-down-button
             stylingMode="text"
@@ -45,20 +47,22 @@
             (onItemClick)="onExportItemClick($event)"
           ></dx-drop-down-button>
         </div>
-        <dxi-toolbar-item
-          *ngIf="!isSmall"
-          location="after"
-          locateInMenu="auto"
-          widget="dxButton"
-          [options]="printButtonSettings"
-        ></dxi-toolbar-item>
-        <dxi-toolbar-item
-          *ngIf="isSmall"
-          location="after"
-          locateInMenu="always"
-          widget="dxButton"
-          [options]="printButtonSettings"
-        ></dxi-toolbar-item>
+        @if (!isSmall()) {
+          <dxi-toolbar-item
+            location="after"
+            locateInMenu="auto"
+            widget="dxButton"
+            [options]="printButtonSettings"
+          ></dxi-toolbar-item>
+        }
+        @if (isSmall()) {
+          <dxi-toolbar-item
+            location="after"
+            locateInMenu="always"
+            widget="dxButton"
+            [options]="printButtonSettings"
+          ></dxi-toolbar-item>
+        }
 
         <dxi-toolbar-item
           location="after"
@@ -85,16 +89,16 @@
         #chartViewerRef
         class="popup-content-chart"
         [dataSource]="chartData"
-        [seriesType]="currentSeriesType"
-        [category]="currentCategory"
-        [seriesFields]="currentSeriesFields"
+        [seriesType]="currentSeriesType()"
+        [category]="currentCategory()"
+        [seriesFields]="currentSeriesFields()"
       ></app-chart-viewer>
     </div>
   </div>
 </dx-popup>
 
 <dx-popover
-  [visible]="settingsVisible"
+  [visible]="settingsVisible()"
   [deferRendering]="false"
   [showTitle]="false"
   [width]="240"
@@ -109,8 +113,8 @@
     <app-chart-settings
       [onlySelected]="onlySelected"
       [hasSelectedRows]="hasSelectedRows"
-      [currentCategory]="currentCategory"
-      [currentSeries]="currentSeriesFields"
+      [currentCategory]="currentCategory()"
+      [currentSeries]="currentSeriesFields()"
       (categoryChange)="onCategoryChange($event)"
       (seriesChange)="onSeriesChange($event)"
       (onlySelectedChange)="onOnlySelectedChange($event)"

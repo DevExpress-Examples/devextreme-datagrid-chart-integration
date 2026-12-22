@@ -6,7 +6,8 @@ import {
     ViewChild,
     OnDestroy,
     ChangeDetectionStrategy,
-    ChangeDetectorRef,
+    signal,
+    computed,
 } from '@angular/core';
 import { Subscription } from 'rxjs';
 
@@ -55,11 +56,11 @@ export class ChartPopupComponent implements OnDestroy {
 
     @ViewChild('chartViewerRef', { static: false }) chartViewerRef?: ChartViewerComponent;
 
-    currentSeriesType: SeriesType = seriesTypes[defaults.seriesTypeIndex];
-    currentCategory: CategoryField = defaults.category;
-    currentSeriesFields: SeriesField[] = [...defaults.series];
-    settingsVisible = false;
-    isSmall = false;
+    readonly currentSeriesType = signal<SeriesType>(seriesTypes[defaults.seriesTypeIndex]);
+    readonly currentCategory = signal<CategoryField>(defaults.category);
+    readonly currentSeriesFields = signal<SeriesField[]>([...defaults.series]);
+    readonly settingsVisible = signal(false);
+    readonly isSmall = signal(false);
     printButtonSettings = { icon: 'print', text: 'Print', stylingMode: 'text', onClick: this.onPrintClick.bind(this) }
     private readonly screenSubscription: Subscription;
     readonly wrapperAttr = { class: 'chart-popup' };
@@ -75,23 +76,16 @@ export class ChartPopupComponent implements OnDestroy {
         { icon: 'svgfile', text: 'SVG' },
     ];
 
-    get popupWidth(): number {
-        return this.isSmall ? 576 : 800;
-    }
+    readonly popupWidth = computed(() => this.isSmall() ? 576 : 800);
 
-    get chartTitle(): string {
-        return `${capitalizeFirst(this.currentSeriesType)} Chart`;
-    }
+    readonly chartTitle = computed(() => `${capitalizeFirst(this.currentSeriesType())} Chart`);
 
-    get isPieSeriesType(): boolean {
-        return pieSeriesTypes.includes(this.currentSeriesType);
-    }
+    readonly isPieSeriesType = computed(() => pieSeriesTypes.includes(this.currentSeriesType()));
 
-    constructor(private readonly screenService: ScreenService, private readonly changeDetector: ChangeDetectorRef) {
-        this.isSmall = screenService.isSmall();
+    constructor(private readonly screenService: ScreenService) {
+        this.isSmall.set(screenService.isSmall());
         this.screenSubscription = screenService.changed.subscribe(() => {
-            this.isSmall = screenService.isSmall();
-            this.changeDetector.markForCheck();
+            this.isSmall.set(screenService.isSmall());
         });
     }
 
@@ -100,15 +94,15 @@ export class ChartPopupComponent implements OnDestroy {
     }
 
     onSeriesTypeChange(newType: SeriesType): void {
-        this.currentSeriesType = newType;
+        this.currentSeriesType.set(newType);
     }
 
     onCategoryChange(newCategory: CategoryField): void {
-        this.currentCategory = newCategory;
+        this.currentCategory.set(newCategory);
     }
 
     onSeriesChange(newSeries: SeriesField[]): void {
-        this.currentSeriesFields = newSeries;
+        this.currentSeriesFields.set(newSeries);
     }
 
     onOnlySelectedChange(value: boolean): void {
@@ -124,15 +118,15 @@ export class ChartPopupComponent implements OnDestroy {
     }
 
     toggleSettings(): void {
-        this.settingsVisible = !this.settingsVisible;
+        this.settingsVisible.update((visible) => !visible);
     }
 
     onSettingsHiding(): void {
-        this.settingsVisible = false;
+        this.settingsVisible.set(false);
     }
 
     onPopupHiding(): void {
         this.visibleChange.emit(false);
-        this.settingsVisible = false;
+        this.settingsVisible.set(false);
     }
 }

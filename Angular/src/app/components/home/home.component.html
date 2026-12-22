@@ -26,7 +26,7 @@
         stylingMode="contained"
         type="default"
         text="Generate Chart"
-        [disabled]="isDataGridEmpty"
+        [disabled]="isDataGridEmpty()"
         (onClick)="showChartPopup()"
       >
         <div *dxTemplate="let _ of 'content'">
@@ -58,10 +58,10 @@
   </dx-data-grid>
 
   <app-chart-popup
-    [visible]="chartPopupVisible"
-    [chartData]="chartData"
-    [onlySelected]="onlySelected"
-    [hasSelectedRows]="hasSelectedRows"
+    [visible]="chartPopupVisible()"
+    [chartData]="chartData()"
+    [onlySelected]="onlySelected()"
+    [hasSelectedRows]="hasSelectedRows()"
     (visibleChange)="onVisibleChange($event)"
     (onlySelectedChange)="onOnlySelectedChange($event)"
   ></app-chart-popup>

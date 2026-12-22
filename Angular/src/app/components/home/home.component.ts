@@ -1,4 +1,4 @@
-import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewChild, signal } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 
 import {DxDataGridComponent, DxDataGridModule} from 'devextreme-angular/ui/data-grid';
@@ -31,7 +31,6 @@ import { ChartPopupComponent } from '../chart-popup/chart-popup.component';
   imports: [DxDataGridModule, DxButtonModule, DxChartModule, DxPieChartModule, DxPopupModule, DxPopoverModule, DxTabsModule, DxToolbarModule, DxFormModule, DxDropDownButtonModule, DxSelectBoxModule, DxSwitchModule, DxTagBoxModule, ChartPopupComponent],
   templateUrl: './home.component.html',
   providers: [GridDataService],
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./home.component.scss'],
 })
 export class HomeComponent {
@@ -39,11 +38,11 @@ export class HomeComponent {
 
   private readonly dataStore: ArrayStore<GridDataItem, number>;
   gridDataSource: DataSource<GridDataItem, number>;
-  chartData: ChartDataSource = { store: [], paginate: false };
-  chartPopupVisible = false;
-  isDataGridEmpty = false;
-  hasSelectedRows = false;
-  onlySelected = false;
+  readonly chartData = signal<ChartDataSource>({ store: [], paginate: false });
+  readonly chartPopupVisible = signal(false);
+  readonly isDataGridEmpty = signal(false);
+  readonly hasSelectedRows = signal(false);
+  readonly onlySelected = signal(false);
   selectedRowsData: GridDataItem[] = [];
 
   constructor(private readonly gridDataService: GridDataService, private readonly sanitizer: DomSanitizer) {
@@ -54,7 +53,7 @@ export class HomeComponent {
     this.gridDataSource = new DataSource<GridDataItem, number>({
       store: this.dataStore,
       onChanged: () => {
-        this.isDataGridEmpty = (this.gridRef?.instance.totalCount() ?? 0) === 0;
+        this.isDataGridEmpty.set((this.gridRef?.instance.totalCount() ?? 0) === 0);
         this.updateChartData();
       },
     });
@@ -62,7 +61,7 @@ export class HomeComponent {
 
   private updateChartData(): void {
     const filter = this.gridRef?.instance.getCombinedFilter(true) ?? null;
-    this.chartData = getDataForChart(this.dataStore, filter, this.selectedRowsData, this.onlySelected);
+    this.chartData.set(getDataForChart(this.dataStore, filter, this.selectedRowsData, this.onlySelected()));
   }
 
   get generateChartButtonIcon(): SafeHtml {
@@ -70,7 +69,7 @@ export class HomeComponent {
   }
 
   showChartPopup(): void {
-    this.chartPopupVisible = true;
+    this.chartPopupVisible.set(true);
   }
 
   onRowClick(e: DxDataGridTypes.RowClickEvent<GridDataItem, number>): void {
@@ -82,18 +81,18 @@ export class HomeComponent {
   }
 
   onSelectionChanged(e: DxDataGridTypes.SelectionChangedEvent<GridDataItem, number>): void {
-    this.hasSelectedRows = e.component.getSelectedRowsData().length > 0;
+    this.hasSelectedRows.set(e.component.getSelectedRowsData().length > 0);
     this.selectedRowsData = e.component.getSelectedRowsData();
-    this.onlySelected = this.hasSelectedRows;
+    this.onlySelected.set(this.hasSelectedRows());
     this.updateChartData();
   }
 
   onVisibleChange(visible: boolean): void {
-    this.chartPopupVisible = visible ?? false;
+    this.chartPopupVisible.set(visible ?? false);
   }
 
   onOnlySelectedChange(onlySelected: boolean): void {
-    this.onlySelected = onlySelected;
+    this.onlySelected.set(onlySelected);
     this.updateChartData();
   }
 
@@ -103,7 +102,7 @@ export class HomeComponent {
         {
           text: 'Generate Chart',
           icon: getIcon('pie', true),
-          disabled: this.isDataGridEmpty,
+          disabled: this.isDataGridEmpty(),
           onItemClick: () => this.showChartPopup(),
         },
       ];
