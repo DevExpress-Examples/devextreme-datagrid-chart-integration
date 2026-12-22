@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, type Ref } from 'vue';
 
-import 'devextreme/dist/css/dx.fluent.blue.light.css';
+import 'devextreme/dist/css/dx.fluent-next.blue.light.css';
 import DxDataGrid, {
   DxColumn,
   DxToolbar,
